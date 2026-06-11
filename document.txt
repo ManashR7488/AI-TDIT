@@ -1,0 +1,95 @@
+AI Tender Search 
+1. All State Departments
+2. All Government PSUs / Corporations / Authorities
+3. Mission-mode projects (NeGP, Digital India, Smart City, etc.)
+4. Urban Local Bodies (ULBs), Smart Cities, Development Authorities
+
+FOCUS AREAS (STRICT FILTER)
+Only include tenders related to:
+• IT Software Development (Web, Mobile, Enterprise Applications)
+• Cloud / Data Center / DevOps / Managed IT Services
+• AI / Analytics / Data Platforms / MIS / Dashboards
+• Cybersecurity / SOC / SIEM
+• System Integration (SI Projects)
+• e-Governance Platforms / Portals
+• Social Media Management / Digital Campaigns / IEC
+• IT Infrastructure (only when linked to software or platforms)
+Exclude:
+• Civil works
+• Electrical / Mechanical
+
+DATA SOURCES (MANDATORY COVERAGE)
+Search across:
+1. Official Odisha Govt Tender Portal  
+   → https://odisha.gov.in/en/all-tenders :contentReference[oaicite:0]{index=0}  
+2. Department Websites (check each)
+   Examples:
+•	Agriculture & Farmers' Empowerment
+•	Commerce & Transport
+•	Co-operation
+•	Electronics & Information Technology
+•	Energy
+•	Excise
+•	Finance
+•	Fisheries & Animal Resources Development
+•	Food Supplies & Consumer Welfare
+•	Forest, Environment and Climate Change
+•	General Administration & Public Grievance
+•	Handlooms, Textiles & Handicrafts
+•	Health & Family Welfare
+•	Higher Education
+•	Home
+•	Housing & Urban Development
+•	Industries
+•	Information & Public Relations
+•	Labour & Employees' State Insurance
+•	Law
+•	Micro, Small & Medium Enterprise (MSME)
+•	Mission Shakti
+•	Odia Language Literature & Culture
+•	Panchayati Raj & Drinking Water
+•	Parliamentary Affairs
+•	Planning & Convergence
+•	Public Enterprises
+•	Revenue & Disaster Management
+•	Rural Development
+•	School & Mass Education
+•	Science & Technology
+•	Skill Development & Technical Education
+•	Social Security & Empowerment of Persons with Disabilities
+•	Sports & Youth Services
+•	ST & SC Development, Minorities & Backward Classes Welfare
+•	Steel & Mines
+•	Tourism
+•	Water Resources
+•	Works
+•	Women & Child Development :contentReference[oaicite:1]{index=1}  
+3. Odisha e-Procurement (NIC / GePNIC based system)
+4. Central Public Procurement Portal (CPPP)
+5. PSU / Agency Websites:
+•	IDCO
+•	IPICOL
+•	OCAC
+•	OMC
+•	OPTCL
+•	OHPC
+•	OMC
+•	OLM
+•	CMGI
+•	Smart City SPVs (Bhubaneswar, Rourkela, etc.)
+6. Tender Aggregator Platforms (for cross-verification)
+   (Example: Odisha tender databases covering multiple authorities)
+7. GeM Government e Marketplace 
+
+OUTPUT FORMAT (STRUCTURED TABLE)
+Provide results in a table with:
+1. Department / PSU Name  
+2. Tender Title  
+3. Tender No.  
+4. Category (IT / AI / Social Media / SI / Cloud etc.)  
+5. Brief Scope Summary (2–3 lines)  
+6. Estimated Value (if available)  
+7. Bid Submission Deadline  
+8. Source Link  
+9. Remarks (High-value / Strategic / Repeat opportunity)
+

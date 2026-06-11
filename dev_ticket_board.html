@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tender Finder — Dev Ticket Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ─── Design Tokens ─────────────────────────────────────────── */
+        :root {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+            --color-background-primary:   #ffffff;
+            --color-background-secondary: #f5f5f4;
+            --color-background-tertiary:  #eeede9;
+
+            --color-text-primary:   #1c1b19;
+            --color-text-secondary: #737068;
+            --color-text-tertiary:  #a09d96;
+
+            --color-border-primary:   #b0ada6;
+            --color-border-secondary: #d4d2cc;
+            --color-border-tertiary:  #e8e7e3;
+
+            --border-radius-sm: 4px;
+            --border-radius-md: 6px;
+            --border-radius-lg: 8px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background-primary:   #1a1917;
+                --color-background-secondary: #232220;
+                --color-background-tertiary:  #2d2c29;
+
+                --color-text-primary:   #f0ede8;
+                --color-text-secondary: #9a9690;
+                --color-text-tertiary:  #6b6863;
+
+                --color-border-primary:   #4a4845;
+                --color-border-secondary: #363430;
+                --color-border-tertiary:  #2a2927;
+            }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 1.5rem 1.75rem;
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-family: var(--font-sans);
+        }
+        /* ─────────────────────────────────────────────────────────── */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 11px;
+            border-radius: 100px;
+            font-size: 12px;
+            cursor: pointer;
+            border: 0.5px solid var(--color-border-secondary);
+            background: transparent;
+            color: var(--color-text-secondary);
+            transition: all 0.1s;
+            white-space: nowrap;
+            font-family: var(--font-sans);
+        }
+
+        .chip:hover {
+            background: var(--color-background-secondary);
+        }
+
+        .chip.on {
+            background: var(--color-text-primary);
+            color: var(--color-background-primary);
+            border-color: var(--color-text-primary);
+        }
+
+        .tcard {
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: var(--border-radius-lg);
+            background: var(--color-background-primary);
+            margin-bottom: 7px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+
+        .tcard:hover {
+            border-color: var(--color-border-primary);
+        }
+
+        .trow {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0;
+        }
+
+        .lpbar {
+            width: 3px;
+            align-self: stretch;
+            flex-shrink: 0;
+        }
+
+        .tbody {
+            padding: 11px 14px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toppill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+
+        .xsec {
+            border-top: 0.5px solid var(--color-border-tertiary);
+            padding: 12px 17px 13px;
+            display: none;
+        }
+
+        .xsec.open {
+            display: block;
+        }
+
+        .crit-b {
+            background-color: #FCEBEB;
+            color: #A32D2D;
+        }
+
+        .high-b {
+            background-color: #FAEEDA;
+            color: #854F0B;
+        }
+
+        .med-b {
+            background-color: #E6F1FB;
+            color: #185FA5;
+        }
+
+        .low-b {
+            background-color: #F1EFE8;
+            color: #5F5E5A;
+        }
+
+        .new-b {
+            background-color: #EAF3DE;
+            color: #27500A;
+        }
+
+        .mod-b {
+            background-color: #EEEDFE;
+            color: #3C3489;
+        }
+
+        .set-b {
+            background-color: #E1F5EE;
+            color: #085041;
+        }
+
+        .tst-b {
+            background-color: #FAECE7;
+            color: #993C1D;
+        }
+
+        @media(prefers-color-scheme:dark) {
+            .crit-b {
+                background-color: #501313;
+                color: #F09595;
+            }
+
+            .high-b {
+                background-color: #412402;
+                color: #FAC775;
+            }
+
+            .med-b {
+                background-color: #042C53;
+                color: #85B7EB;
+            }
+
+            .low-b {
+                background-color: #2C2C2A;
+                color: #B4B2A9;
+            }
+
+            .new-b {
+                background-color: #173404;
+                color: #C0DD97;
+            }
+
+            .mod-b {
+                background-color: #26215C;
+                color: #CECBF6;
+            }
+
+            .set-b {
+                background-color: #04342C;
+                color: #9FE1CB;
+            }
+
+            .tst-b {
+                background-color: #4A1B0C;
+                color: #F0997B;
+            }
+        }
+
+        input[type=text] {
+            border: 0.5px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 6px 10px;
+            font-size: 13px;
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            width: 220px;
+            outline: none;
+        }
+
+        input[type=text]:focus {
+            border-color: var(--color-border-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <h2 class="sr-only">AI Tender Finder — 41 development tickets across 6 phases with filters and expandable details
+    </h2>
+
+    <div style="font-family:var(--font-sans);padding:0.5rem 0;">
+        <div style="margin-bottom:1.25rem;">
+            <div
+                style="font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono);letter-spacing:0.06em;margin-bottom:3px;">
+                PROJECT / AI-TENDER-FINDER</div>
+            <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);">Development Backlog</div>
+        </div>
+        <div id="stats"
+            style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-bottom:1.5rem;">
+        </div>
+        <div style="margin-bottom:10px;">
+            <div style="font-size:11px;color:var(--color-text-secondary);letter-spacing:0.05em;margin-bottom:6px;">PHASE
+            </div>
+            <div id="pchips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+            <div style="font-size:11px;color:var(--color-text-secondary);letter-spacing:0.05em;margin-bottom:6px;">
+                COMPONENT</div>
+            <div id="cchips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <input type="text" id="srch" placeholder="Search tickets…" oninput="doFilter()">
+            <span id="cnt" style="font-size:13px;color:var(--color-text-secondary);"></span>
+        </div>
+        <div id="list"></div>
+    </div>
+
+    <script>
+        const T = [
+            { id: "ATF-001", ph: 1, type: "setup", pri: "critical", comp: "infra", pts: 3, title: "Install and configure PinchTab binary", file: "server/ (root)", desc: "Download and configure the PinchTab Go binary that exposes a REST API for Chrome CDP control. Verify connectivity and confirm the accessibility tree (≤800 tokens) is correctly returned for a test URL.", criteria: ["PinchTab binary starts and stays running", "REST API on configured port responds to health check", "Chrome launches in headless mode via PinchTab", "Accessibility tree returned for a sample URL"] },
+            { id: "ATF-002", ph: 1, type: "new", pri: "high", comp: "be", pts: 8, title: "Create browser_tools.py — PinchTab REST wrapper", file: "server/claude/browser_tools.py", desc: "Implement all 9 LangChain @tool functions wrapping PinchTab: browser_open, browser_click, browser_type, browser_select, browser_scroll, browser_screenshot, browser_extract_table, browser_get_page_state, browser_back.", criteria: ["All 9 tools defined with proper type hints and docstrings", "Each tool calls PinchTab REST API and returns structured data", "browser_screenshot returns base64 PNG", "browser_extract_table returns list[dict]", "HTTP errors handled gracefully with fallback messages"] },
+            { id: "ATF-003", ph: 1, type: "new", pri: "high", comp: "be", pts: 5, title: "Create date_tools.py — date parsing and validation", file: "server/claude/date_tools.py", desc: "Implement validate_deadline() to parse flexible date formats and return urgency status, and get_current_context() to inject a real-time IST clock into every LLM prompt call.", criteria: ["Parses at least 6 date formats (DD-Mon-YYYY, DD/MM/YYYY, etc.)", "Returns {is_active, days_remaining, urgency} correctly", "get_current_context() returns current IST date/time in spec format", "Expired tenders correctly marked as is_active=False", "Urgent (<72h) and closing-soon (<7d) correctly classified"] },
+            { id: "ATF-004", ph: 1, type: "new", pri: "medium", comp: "be", pts: 5, title: "Create portal_config.py — initial 10-portal registry", file: "server/claude/portal_config.py", desc: "Define PORTAL_REGISTRY with the first 10 portals: Odisha Govt, CPPP, GeM, Odisha e-Procurement, OCAC, plus 5 additional high-priority sources. Include strategy, captcha info, filter steps, and pagination type per portal.", criteria: ["10 portals defined with all required fields", "Each entry has strategy, has_captcha, pagination type", "CPPP and e-Proc include filter_steps arrays", "Priority ordering correct (OCAC and CPPP first)", "Registry importable without errors"] },
+            { id: "ATF-005", ph: 1, type: "modify", pri: "high", comp: "be", pts: 3, title: "Update prompts.py — date-aware system prompt", file: "server/claude/prompts.py", desc: "Inject the current IST date/time context block (TEMPORAL RULES) into all LLM calls. Add browser navigation instructions and strict IT-category filtering rules to relevant prompts.", criteria: ["Date context block injected at runtime via get_current_context()", "TEMPORAL RULES section specifies discard/urgent/closing-soon logic", "Browser navigation instructions added", "IT-only categorization rules specified explicitly", "Prompts file imports and uses date_tools correctly"] },
+            { id: "ATF-006", ph: 1, type: "modify", pri: "low", comp: "infra", pts: 1, title: "Update requirements.txt", file: "server/requirements.txt", desc: "Add new Python dependencies required by the browser agent: Pillow for image processing, aiosqlite for async SQLite checkpointing, langchain-google-genai for Vision LLM, and websockets.", criteria: ["Pillow added", "aiosqlite added", "langchain-google-genai added", "websockets added", "pip install -r requirements.txt runs clean with no conflicts"] },
+            { id: "ATF-007", ph: 2, type: "modify", pri: "critical", comp: "be", pts: 5, title: "Redesign AgentState TypedDict in agent.py", file: "server/claude/agent.py", desc: "Expand AgentState to include all fields from the new schema: browser_session_id, current_url, portal_queue, portals_visited, captcha_attempts, navigation_history, current_datetime, timezone, raw/filtered/verified results, and streaming progress fields.", criteria: ["All new TypedDict fields added with correct types", "Annotated[list, add_messages] kept for messages", "Optional fields correctly typed with Optional[...]", "Schema matches section 3.1 of implementation plan exactly", "Graph can be compiled with new state without errors"] },
+            { id: "ATF-008", ph: 2, type: "new", pri: "high", comp: "be", pts: 2, title: "Implement inject_clock node", file: "server/claude/agent.py", desc: "Add the inject_clock node as the first graph entry point. It sets current_datetime (ISO format) and timezone ('Asia/Kolkata') in AgentState using Python's ZoneInfo.", criteria: ["Node sets current_datetime to ISO 8601 format", "Node sets timezone to 'Asia/Kolkata'", "Node is the first node in the compiled graph", "Uses datetime.now(ZoneInfo('Asia/Kolkata'))", "Does not modify any other state fields"] },
+            { id: "ATF-009", ph: 2, type: "new", pri: "high", comp: "be", pts: 5, title: "Implement plan_portal_strategy node", file: "server/claude/agent.py", desc: "Node that reads user preferences and the portal registry, then constructs an ordered portal_queue list. High-yield portals (OCAC, CPPP) are prioritized first. Each queue entry has name, url, strategy, and priority.", criteria: ["Reads preferences from AgentState", "Loads portals from PORTAL_REGISTRY", "Orders queue by priority field (ascending)", "Sets portal_queue in state correctly", "Handles empty/partial preferences gracefully"] },
+            { id: "ATF-010", ph: 2, type: "new", pri: "critical", comp: "be", pts: 13, title: "Implement browser navigation loop (core agent node)", file: "server/claude/agent.py", desc: "The core of the agent: iterates portal_queue, calls browser_tools to open URLs, analyze accessibility trees, apply filters, handle pagination, and extract tender data. Integrates captcha detection. Emits node_status and browser_action SSE events throughout.", criteria: ["Processes each portal in queue sequentially", "Calls browser_open → analyze → apply_filters per portal", "Handles all 3 pagination types (page_numbers, next_button, infinite_scroll)", "Extracts table data and appends to raw_results", "Emits node_status and browser_action events", "Loop terminates when queue is empty", "Completed portals moved to portals_visited"] },
+            { id: "ATF-011", ph: 2, type: "new", pri: "high", comp: "be", pts: 5, title: "Implement filter_and_categorize node", file: "server/claude/agent.py", desc: "Post-browser LLM node that classifies each raw result, rejects non-IT categories (civil, electrical, mechanical), and assigns category labels (IT Infrastructure, Software, Cybersecurity, etc.).", criteria: ["LLM called with each raw result for classification", "Civil/electrical/mechanical items are rejected", "IT categories correctly assigned from defined list", "filtered_results populated in state", "Empty raw_results handled gracefully without errors"] },
+            { id: "ATF-012", ph: 2, type: "new", pri: "high", comp: "be", pts: 3, title: "Implement date_validate node", file: "server/claude/agent.py", desc: "Remove expired tenders from filtered_results. Mark urgent (<72h) and closing-soon (<7d) tenders. Uses date_tools.validate_deadline() with current_datetime from AgentState.", criteria: ["Expired tenders removed from results", "Urgency flags correctly set on remaining tenders", "Uses current_datetime from AgentState (not system clock)", "filtered_results count decreases correctly after validation", "Missing deadline fields handled without crashing"] },
+            { id: "ATF-013", ph: 2, type: "modify", pri: "medium", comp: "be", pts: 3, title: "Replace MemorySaver with SqliteSaver checkpointer", file: "server/claude/agent.py", desc: "Swap in-memory MemorySaver for SqliteSaver to persist agent state across server restarts. Add async support via aiosqlite. Configure checkpoint DB path via environment variable.", criteria: ["SqliteSaver imported and configured with aiosqlite", "Checkpoint DB created at configured path on first run", "Agent state survives server restart for a given thread_id", "Thread IDs correctly associate with their checkpoints", "Async operations use aiosqlite throughout"] },
+            { id: "ATF-014", ph: 2, type: "new", pri: "high", comp: "be", pts: 5, title: "Wire captcha detection into browser navigation loop", file: "server/claude/agent.py", desc: "Inside the browser loop, detect captchas from the accessibility tree signature. Call solve_captcha() tool for image/text captchas. Escalate to HITL interrupt if retry count ≥ 2. Track captcha_attempts in state.", criteria: ["Captcha detected by img element near captcha-labelled input", "solve_captcha() called with correct type and element_id", "Retry logic allows up to 2 automatic attempts", "HITL interrupt triggered after 2 failed captcha attempts", "captcha_attempts counter maintained in AgentState"] },
+            { id: "ATF-015", ph: 2, type: "modify", pri: "high", comp: "be", pts: 3, title: "Add PortalConfig, BrowserState, CaptchaResult to models.py", file: "server/claude/models.py", desc: "Define three new Pydantic models: PortalConfig (portal registry entry schema), BrowserState (current browser session state), and CaptchaResult (captcha solve attempt result).", criteria: ["PortalConfig matches portal_config.py registry structure", "BrowserState includes session_id, url, page_summary fields", "CaptchaResult includes success bool, answer, attempts", "All models import cleanly", "Existing TenderPreference and TenderResult models unchanged"] },
+            { id: "ATF-016", ph: 3, type: "new", pri: "high", comp: "be", pts: 3, title: "Create captcha_solver.py — module scaffold", file: "server/claude/captcha_solver.py", desc: "Create the captcha_solver module with the @tool-decorated solve_captcha(captcha_type, element_id) function and internal routing logic dispatching to image, text/math, and audio captcha handlers.", criteria: ["Module created with correct @tool decorator", "solve_captcha(captcha_type, element_id) signature matches spec", "Routes to correct handler by captcha_type value", "Returns solved captcha text as a string", "Module importable without errors"] },
+            { id: "ATF-017", ph: 3, type: "new", pri: "critical", comp: "be", pts: 8, title: "Implement image captcha → Vision LLM pipeline", file: "server/claude/captcha_solver.py", desc: "For image captchas: call browser_screenshot() on the captcha element, encode as base64, send to Vision LLM (GPT-4o / Gemini), parse the response to extract the captcha answer text, and return it.", criteria: ["Correctly screenshots only the captcha image element", "Image base64-encoded correctly for Vision LLM API", "Vision LLM called with image + focused prompt", "Response parsed to extract clean text answer", "Works against CPPP and Odisha e-Proc captcha types", "Returns clean string with no extra whitespace/punctuation"] },
+            { id: "ATF-018", ph: 3, type: "new", pri: "high", comp: "be", pts: 5, title: "Implement text/math captcha solver via LLM reasoning", file: "server/claude/captcha_solver.py", desc: "For text/math captchas (e.g., 'What is 5+3?'): extract the question from the accessibility tree, send to the reasoning LLM with a concise prompt, parse the answer, and return it without calling Vision LLM.", criteria: ["Question extracted from accessibility tree", "LLM prompt is concise and answer-focused (no preamble)", "Arithmetic and simple text riddles handled correctly", "Returns clean answer string", "Does NOT call Vision LLM for text captchas"] },
+            { id: "ATF-019", ph: 3, type: "new", pri: "high", comp: "be", pts: 5, title: "Implement captcha retry logic and HITL fallback", file: "server/claude/captcha_solver.py", desc: "Wrap captcha solve attempts in a retry loop: up to 2 automatic attempts per portal. On the third failure, emit a captcha_detected SSE event with the image and trigger LangGraph interrupt() for the user to solve manually.", criteria: ["Retry counter increments on wrong captcha submission", "After 2 failures, captcha_detected SSE event emitted with image_base64", "LangGraph interrupt() called correctly on third failure", "HITL resume accepts and submits user-provided answer", "captcha_solved SSE event emitted with success/failure outcome"] },
+            { id: "ATF-020", ph: 3, type: "modify", pri: "high", comp: "be", pts: 3, title: "Add browser_screenshot SSE event to main.py", file: "server/claude/main.py", desc: "Extend the SSE streaming infrastructure to emit browser_screenshot events containing {image_base64, url, timestamp}. Add a /browser/screenshot GET endpoint for direct screenshot requests.", criteria: ["browser_screenshot event type added to SSE event generator", "Payload includes image_base64, url, and timestamp fields", "Event fires whenever agent calls browser_screenshot tool", "New /browser/screenshot GET endpoint added and functional", "Endpoint returns latest screenshot from active browser state"] },
+            { id: "ATF-021", ph: 4, type: "new", pri: "critical", comp: "fe", pts: 5, title: "Create sseClient.js — SSE connection manager", file: "client/src/services/sseClient.js", desc: "Reusable SSE client service with auto-reconnect on disconnect (exponential backoff), event type routing to registered handlers, connection status tracking, and support for all 17 defined SSE event types.", criteria: ["Connects to /stream endpoint with thread_id param", "Auto-reconnects with exponential backoff on disconnect", "Routes events to registered handlers by event type", "Exposes connect(), disconnect(), onEvent(type, handler) API", "Handles all 17 SSE event types from spec", "Connection status accessible: idle/connecting/active/error"] },
+            { id: "ATF-022", ph: 4, type: "new", pri: "high", comp: "fe", pts: 3, title: "Create tenderStore.js — Zustand tender results store", file: "client/src/store/tenderStore.js", desc: "Zustand store managing the tender results list, active category and urgency filters, sort order, and streaming state. Handles tender_found and table_row SSE events to append results in real time.", criteria: ["Tender list state with addTender() and clearTenders() actions", "Category and urgency filter state with setFilter() actions", "handleTenderFound() and handleTableRow() SSE event handlers", "Derived selector for filtered/sorted results", "Store updates trigger component re-renders correctly"] },
+            { id: "ATF-023", ph: 4, type: "new", pri: "medium", comp: "fe", pts: 2, title: "Create browserStore.js — Zustand browser panel store", file: "client/src/store/browserStore.js", desc: "Zustand store for the live browser panel state: current screenshot (base64), active URL, navigation status, and current action description. Updated by browser_screenshot and browser_action SSE events.", criteria: ["screenshot, url, status, actionDesc state fields defined", "handleScreenshot() and handleBrowserAction() SSE handlers", "Initial/empty state defined correctly", "Store updates trigger BrowserPanel re-render", "No memory leaks from accumulating screenshot data"] },
+            { id: "ATF-024", ph: 4, type: "new", pri: "medium", comp: "fe", pts: 2, title: "Create agentStore.js — Zustand agent progress store", file: "client/src/store/agentStore.js", desc: "Zustand store tracking agent operational status: current node, active portal, status message, HITL question, and overall run state (idle/running/waiting/complete/error).", criteria: ["currentNode, activePortal, statusMessage, runState fields", "handleNodeStatus() and handleHITL() SSE event handlers", "runState transitions are logically correct", "HITL state correctly surfaces question for ChatSidebar", "resetSession() action clears all state for a new run"] },
+            { id: "ATF-025", ph: 4, type: "new", pri: "high", comp: "fe", pts: 8, title: "Build BrowserPanel.jsx — live screenshot viewer", file: "client/src/components/BrowserPanel/BrowserPanel.jsx", desc: "React component showing a live stream of screenshots from the agent's browser session. Includes URL bar, current action label, loading skeleton, and status indicator. Reads from browserStore.", criteria: ["Renders latest screenshot as full-width image", "URL bar displays current portal URL", "Action description shown below browser frame", "Loading skeleton visible when no screenshot available", "Status indicator shows navigating/idle/captcha state", "Accessible alt text updates dynamically with URL"] },
+            { id: "ATF-026", ph: 4, type: "new", pri: "critical", comp: "fe", pts: 8, title: "Build ResultsTable.jsx — streaming tender results table", file: "client/src/components/ResultsTable/ResultsTable.jsx", desc: "9-column table that populates in real time as tender_found events arrive. Columns: #, Tender No, Title, Dept, Category (badge), Value, Deadline (urgency badge), Portal, Action. Supports filtering from tenderStore.", criteria: ["All 9 columns rendered with correct data", "Rows animate in as tender_found events arrive", "Category badges use distinct colors per category type", "Urgency badges show URGENT / CLOSING SOON / active correctly", "Portal column links to source URL", "Filter controls wired to tenderStore filters", "Empty state shown before results arrive", "Tender count shown in table header"] },
+            { id: "ATF-027", ph: 4, type: "new", pri: "medium", comp: "fe", pts: 5, title: "Build StatusBar.jsx — portal progress tracker", file: "client/src/components/StatusBar/StatusBar.jsx", desc: "Horizontal progress indicator showing each portal in the queue with its status: pending (muted), navigating (blue, animated pulse), complete (green), failed (red), captcha (orange). Reads from agentStore.", criteria: ["All portals in queue shown as status pills", "Status colors correct per state", "Active portal has animated pulse indicator", "Completed/total count displayed", "Updates live as agent progresses through portals", "Uses aria-live region for screen reader updates"] },
+            { id: "ATF-028", ph: 4, type: "modify", pri: "critical", comp: "fe", pts: 8, title: "Rewrite Tenders.jsx — full dashboard layout", file: "client/src/pages/Tender/Tenders.jsx", desc: "Full rewrite from placeholder div to production dashboard. Structure: StatusBar top full-width, then BrowserPanel (60%) + ResultsTable (40%) side-by-side. Wire all stores, connect sseClient on mount, handle HITL overlays.", criteria: ["StatusBar at top spanning full panel width", "BrowserPanel and ResultsTable in side-by-side layout", "sseClient connected on component mount, disconnected on unmount", "HITL question surfaces as overlay or inline prompt in UI", "Empty/loading states handled correctly", "No console errors on initial render"] },
+            { id: "ATF-029", ph: 4, type: "modify", pri: "high", comp: "fe", pts: 5, title: "Wire ChatSidebar.jsx to /stream SSE endpoint", file: "client/src/components/ChatSidebar/ChatSidebar.jsx", desc: "Connect the existing ChatSidebar UI to the backend SSE stream. Display streaming LLM tokens as chat messages, show agent status indicator, handle HITL prompts as special message types, and wire the send-message flow.", criteria: ["InputForm POSTs message to /run endpoint on submit", "SSE connection starts after message sent", "llm_token events append to latest assistant message", "hitl_question displayed as distinct message bubble type", "Agent status indicator reflects agentStore runState", "Thread ID persisted correctly across message sends"] },
+            { id: "ATF-030", ph: 5, type: "new", pri: "high", comp: "be", pts: 8, title: "Create verification.py — cross-verification logic", file: "server/claude/verification.py", desc: "Implement the cross-verify agent node that checks each tender's tender_no against an alternate portal source to confirm it is still active. Flag canceled, extended, or duplicate tenders in verified_results.", criteria: ["Each tender_no re-checked against at least one alternate source", "Canceled tenders flagged with status='canceled'", "Extended tenders updated with new deadline date", "Duplicates detected and deduplicated by tender_no", "verified_results list populated in AgentState", "Verification failures logged but do not crash the agent"] },
+            { id: "ATF-031", ph: 5, type: "modify", pri: "medium", comp: "be", pts: 8, title: "Expand portal_config.py to 50+ portals", file: "server/claude/portal_config.py", desc: "Extend PORTAL_REGISTRY from 10 to 50+ portals, covering all Odisha department websites, PSU sites, Smart City SPV portals, NIC-hosted portals, and state-level procurement platforms.", criteria: ["At least 50 portals defined in PORTAL_REGISTRY", "All new entries have required fields (strategy, captcha, pagination)", "Portal strategies are correct per each site's actual UI", "Priority ordering reflects expected tender yield", "No duplicate portal entries", "File imports cleanly with no errors"] },
+            { id: "ATF-032", ph: 5, type: "new", pri: "high", comp: "be", pts: 5, title: "Add global error recovery and retry logic", file: "server/claude/agent.py", desc: "Add robustness to the browser loop: handle network timeouts, page-load failures, and unexpected page structures. Implement per-portal retry (up to 2 attempts), graceful skip on final failure, and emit error SSE events.", criteria: ["Portal failures do not crash the agent", "Network timeout triggers one automatic retry", "Unexpected page structure retried with alternate strategy", "Failed portals added to a skipped_portals state list", "error SSE event emitted with message per failure", "Agent completes and returns partial results even if all portals fail"] },
+            { id: "ATF-033", ph: 5, type: "new", pri: "medium", comp: "be", pts: 8, title: "Parallel portal navigation optimization", file: "server/claude/agent.py", desc: "Refactor sequential portal loop to run up to N non-captcha portals concurrently using asyncio.gather(). Portals requiring captcha solving remain sequential. Concurrency limit configurable via env var.", criteria: ["Non-captcha portals run concurrently (N=3 default)", "Captcha portals queued and processed sequentially", "Results correctly merged from parallel runs", "No race conditions on AgentState writes (use locks)", "PARALLELISM env var controls concurrency limit", "Performance at least 40% faster than sequential for 10+ portals"] },
+            { id: "ATF-034", ph: 5, type: "modify", pri: "low", comp: "be", pts: 2, title: "Deprecate mock portal tools in tools.py", file: "server/claude/tools.py", desc: "Mark the 5 mock portal tools (search_odisha_portal, search_cppp, etc.) as deprecated. Route to PinchTab browser tools when PINCHTAB_AVAILABLE=true. Keep mock tools as functional fallback.", criteria: ["Deprecation warning logged on each mock tool call", "PINCHTAB_AVAILABLE env flag controls tool routing", "Mock tools remain functional as offline fallback", "Module imports cleanly without errors", "No breaking changes to existing unit tests"] },
+            { id: "ATF-035", ph: 5, type: "modify", pri: "low", comp: "fe", pts: 1, title: "Adjust Layout.jsx panel ratios for new dashboard", file: "client/src/pages/Layout/Layout.jsx", desc: "Update the resizable split-panel default ratios. Main panel (containing Tenders.jsx) defaults to 75%, sidebar (ChatSidebar) to 25%. Set minimum panel sizes to prevent collapsing.", criteria: ["Default ratio is 75/25 main/sidebar", "Min-width for main panel set to 500px", "Min-width for sidebar set to 280px", "Resize handle remains fully functional", "Layout renders correctly on first paint"] },
+            { id: "ATF-036", ph: 6, type: "test", pri: "high", comp: "qa", pts: 3, title: "Unit tests — date_tools.py (10+ date formats)", file: "server/tests/test_date_tools.py", desc: "Write pytest unit tests covering: parsing of 10+ date formats, expired tender detection, urgency classification (<72h, <7d), and get_current_context() IST output format.", criteria: ["10+ date format parse tests pass", "Expired dates return is_active=False", "Urgent dates (<72h) return urgency='urgent'", "Closing-soon (<7d) return urgency='closing_soon'", "get_current_context() returns valid ISO IST datetime", "All tests pass with pytest -v"] },
+            { id: "ATF-037", ph: 6, type: "test", pri: "high", comp: "qa", pts: 3, title: "Unit tests — captcha_solver.py with mock Vision LLM", file: "server/tests/test_captcha_solver.py", desc: "Pytest tests with mocked Vision LLM and mocked browser_tools. Verify image and text captcha pipelines, retry counter behavior, and HITL trigger on the third failed attempt.", criteria: ["Image captcha pipeline tested with mock LLM response", "Text/math captcha tested with multiple sample questions", "Retry counter increments correctly on wrong answer", "HITL triggered exactly on the 3rd failure (not 2nd)", "Mock LLM responses correctly parsed to clean strings", "All tests pass with pytest -v"] },
+            { id: "ATF-038", ph: 6, type: "test", pri: "high", comp: "qa", pts: 5, title: "Integration test — Odisha Portal (table_scan strategy)", file: "server/tests/test_integration_odisha.py", desc: "End-to-end integration test running the browser agent against the real Odisha Govt tender portal. Verify table_scan strategy finds active IT tenders, pagination works, and expired tenders are filtered out.", criteria: ["Agent navigates Odisha portal without errors", "At least 3 IT tenders found per test run", "Pagination traversal verified (at least 2 pages)", "No expired tenders in final results", "Test completes in under 3 minutes", "All results are valid TenderResult objects"] },
+            { id: "ATF-039", ph: 6, type: "test", pri: "critical", comp: "qa", pts: 5, title: "Integration test — CPPP portal (multi-step filter + captcha)", file: "server/tests/test_integration_cppp.py", desc: "Integration test for the CPPP portal: verify multi-step filter application (State=Odisha, Category=IT), image captcha solving pipeline, pagination, and correct extraction of tender data.", criteria: ["Multi-step filter (State, Category) applied correctly", "Image captcha solved automatically OR HITL triggered cleanly on failure", "Tender table extracted after filter+search", "Results contain only Odisha IT tenders", "HITL fallback tested by injecting a wrong captcha answer", "Test handles rate-limiting gracefully"] },
+            { id: "ATF-040", ph: 6, type: "test", pri: "high", comp: "qa", pts: 3, title: "SSE event stream verification tests", file: "server/tests/test_sse_events.py", desc: "Verify all 17 SSE event types are emitted correctly during a mock agent run. Test event payload schemas, event ordering constraints, and that the done event always fires last.", criteria: ["All 17 event types emitted at least once", "Each event payload matches the schema from section 8.1", "thread_id event fires first in every run", "done event fires last in every run", "browser_screenshot events include valid base64 data", "hitl_question event surfaces correct question text"] },
+            { id: "ATF-041", ph: 6, type: "test", pri: "critical", comp: "qa", pts: 8, title: "End-to-end testing with live portals", file: "server/tests/test_e2e.py", desc: "Full system E2E test: user query → agent navigates 5+ portals → filters → streams to frontend → final table rendered. Includes manual spot-check of 3 random results against source portals.", criteria: ["User query processed to structured TenderPreference", "At least 5 portals visited per run", "Live browser screenshots appear in BrowserPanel", "ResultsTable populates in real time from SSE stream", "No expired tenders in final output", "HITL interrupt triggered and resumed successfully", "Final table renders with all 9 columns", "Manual spot-check of 3 results confirms data accuracy"] }
+        ];
+
+        const PHASE_LABELS = { 1: "P1 · Foundation", 2: "P2 · Agent Rewrite", 3: "P3 · Captcha", 4: "P4 · Frontend", 5: "P5 · Polish", 6: "Testing" };
+        const COMP_LABELS = { be: "Backend", fe: "Frontend", infra: "Infra", qa: "QA" };
+        const PRI_COLORS = { critical: "#E24B4A", high: "#EF9F27", medium: "#378ADD", low: "#888780" };
+        const PRI_CLASS = { critical: "crit-b", high: "high-b", medium: "med-b", low: "low-b" };
+        const TYPE_CLASS = { new: "new-b", modify: "mod-b", setup: "set-b", test: "tst-b" };
+        const TYPE_LABEL = { new: "NEW", modify: "MOD", setup: "SETUP", test: "TEST" };
+
+        let pf = "all", cf = "all", exp = null;
+
+        function stat(label, val, sub) {
+            return `<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:11px 14px;"><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;">${label}</div><div style="font-size:22px;font-weight:500;">${val}${sub ? `<span style="font-size:12px;color:var(--color-text-secondary);margin-left:4px;">${sub}</span>` : ""}</div></div>`;
+        }
+
+        function buildStats() {
+            const total = T.length;
+            const pts = T.reduce((s, t) => s + t.pts, 0);
+            const crit = T.filter(t => t.pri === "critical").length;
+            const be = T.filter(t => t.comp === "be").length;
+            const fe = T.filter(t => t.comp === "fe").length;
+            document.getElementById("stats").innerHTML =
+                stat("Total Tickets", total) +
+                stat("Story Points", pts, "pts") +
+                stat("Critical", crit, "tickets") +
+                stat("Backend", be, "tasks") +
+                stat("Frontend", fe, "tasks");
+        }
+
+        function buildChips() {
+            const phases = [["all", "All"], ["1", "P1"], ["2", "P2"], ["3", "P3"], ["4", "P4"], ["5", "P5"], ["6", "Tests"]];
+            document.getElementById("pchips").innerHTML = phases.map(([v, l]) => `<button class="chip${pf === v ? " on" : ""}" onclick="setPF('${v}')">${l}</button>`).join("");
+            const comps = [["all", "All"], ["be", "Backend"], ["fe", "Frontend"], ["infra", "Infra"], ["qa", "QA"]];
+            document.getElementById("cchips").innerHTML = comps.map(([v, l]) => `<button class="chip${cf === v ? " on" : ""}" onclick="setCF('${v}')">${l}</button>`).join("");
+        }
+
+        function getFiltered() {
+            const s = (document.getElementById("srch") || {}).value || "";
+            return T.filter(t => {
+                if (pf !== "all" && t.ph !== parseInt(pf)) return false;
+                if (cf !== "all" && t.comp !== cf) return false;
+                if (s && !t.title.toLowerCase().includes(s.toLowerCase()) && !t.id.toLowerCase().includes(s.toLowerCase())) return false;
+                return true;
+            });
+        }
+
+        function buildList() {
+            const f = getFiltered();
+            document.getElementById("cnt").textContent = `${f.length} ticket${f.length !== 1 ? "s" : ""}`;
+            document.getElementById("list").innerHTML = f.map(t => {
+                const isOpen = exp === t.id;
+                const pts = t.pts === 1 ? "1 pt" : `${t.pts} pts`;
+                const phLabel = PHASE_LABELS[t.ph] || "";
+                return `<div class="tcard" onclick="toggle('${t.id}')">
+<div class="trow">
+  <div class="lpbar" style="background:${PRI_COLORS[t.pri]};"></div>
+  <div class="tbody">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);font-weight:500;">${t.id}</span>
+      <span class="toppill ${TYPE_CLASS[t.type]}">${TYPE_LABEL[t.type]}</span>
+      <span class="toppill ${PRI_CLASS[t.pri]}">${t.pri}</span>
+      <span style="font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:2px 7px;border-radius:4px;">${COMP_LABELS[t.comp] || t.comp}</span>
+      <span style="font-size:11px;color:var(--color-text-secondary);margin-left:auto;white-space:nowrap;">${pts}</span>
+    </div>
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;">${t.title}</div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);">${t.file}</div>
+  </div>
+</div>
+<div class="xsec${isOpen ? " open" : ""}">
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;">${t.desc}</div>
+  <div style="font-size:11px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;">Acceptance Criteria</div>
+  <ul style="margin:0;padding-left:16px;">
+    ${t.criteria.map(c => `<li style="font-size:12px;color:var(--color-text-secondary);margin-bottom:3px;">${c}</li>`).join("")}
+  </ul>
+  <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary);">${phLabel} &nbsp;·&nbsp; Phase ${t.ph}</div>
+</div>
+</div>`;
+            }).join("");
+        }
+
+        function toggle(id) { exp = exp === id ? null : id; buildList(); }
+        function setPF(v) { pf = v; buildChips(); buildList(); }
+        function setCF(v) { cf = v; buildChips(); buildList(); }
+        function doFilter() { buildList(); }
+
+        buildStats(); buildChips(); buildList();
+    </script>
+
+</body>
+
+</html>
